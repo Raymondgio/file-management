@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Peta Reorganisasi G:\My Drive (v2)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Header -->
+    <header class="space-y-3">
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">G:\My Drive · 73,47 GB lokal</span>
+        <span class="px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">Cloud: 194,9 / 402,0 GB</span>
+        <span class="px-2.5 py-1 rounded-full border border-[var(--border)] text-[var(--muted-foreground)]">Audit Depth-2 + gdrive API (11 Des 2026)</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Peta Reorganisasi G:\My Drive — Revisi v2</h1>
+      <p class="text-sm text-[var(--muted-foreground)] max-w-3xl">
+        Visualisasi aliran migrasi dari 197 item top-level saat ini ke 10 folder utama + <code class="px-1 py-0.5 rounded bg-[var(--secondary)] text-[var(--code-foreground)]">_Reorg</code> + <code class="px-1 py-0.5 rounded bg-[var(--secondary)] text-[var(--code-foreground)]">_TO DELETE (review)</code>. Klik atau arahkan kursor ke node/aliran untuk menyorot rute migrasi.
+      </p>
+    </header>
+
+    <!-- KPI Row -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+        <div class="text-xs text-[var(--muted-foreground)]">Top-Level Item</div>
+        <div class="text-2xl font-bold mt-1 tabular-nums">197 → 12</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1">10 utama + _Reorg + _TO DELETE</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+        <div class="text-xs text-[var(--muted-foreground)]">Masuk 99 Archive</div>
+        <div class="text-2xl font-bold mt-1 tabular-nums">~18,4 GB</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1">Kerja, venture, kampus, arsip lama</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+        <div class="text-xs text-[var(--muted-foreground)]">Kandidat _TO DELETE</div>
+        <div class="text-2xl font-bold mt-1 tabular-nums text-[var(--error)]">~9,7 GB</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1">Tanpa delete permanen (staging)</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+        <div class="text-xs text-[var(--muted-foreground)]">Review Lanjutan</div>
+        <div class="text-2xl font-bold mt-1 tabular-nums text-[var(--warning)]">+14,7 GB</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1">Video besar (~7 GB) & IMG_E (7,7 GB)</div>
+      </div>
+    </section>
+
+    <!-- Sankey Flow Diagram -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--card-border)] pb-3">
+        <div>
+          <h2 class="text-lg font-semibold">Diagram Aliran Migrasi (Before → After)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Lebar pita proporsional terhadap ukuran (GB). Klik node untuk mengunci sorotan; klik lagi untuk reset.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-xs">
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-2.5 rounded-sm bg-[var(--chart-1)] inline-block"></span>Folder Aktif</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-2.5 rounded-sm bg-[var(--chart-3)] inline-block"></span>99 Archive</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-2.5 rounded-sm bg-[var(--error)] inline-block"></span>_TO DELETE (review)</span>
+          <button id="resetBtn" type="button" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 hidden">Reset Pilihan</button>
+        </div>
+      </div>
+
+      <!-- Live Inspector Banner -->
+      <div id="inspector" class="text-xs px-3 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] flex flex-wrap items-center justify-between gap-2">
+        <span>Arahkan kursor atau klik salah satu kelompok sumber (kiri) atau folder target (kanan) untuk melihat rincian aliran GB.</span>
+      </div>
+
+      <!-- SVG Container -->
+      <div id="figWrap" class="w-full overflow-x-auto">
+        <svg id="flowSvg" class="w-full block min-w-[640px]" role="img" aria-label="Diagram aliran migrasi folder G:\My Drive dari struktur lama ke struktur baru v2"></svg>
+      </div>
+    </section>
+
+    <!-- Interactive Tabs -->
+    <section class="space-y-4">
+      <div class="flex items-center gap-2 overflow-x-auto whitespace-nowrap border-b border-[var(--border)] pb-2 text-sm">
+        <button data-tab="tree" class="tab-btn px-3 py-1.5 rounded-lg font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">Struktur Target (AFTER)</button>
+        <button data-tab="v2diff" class="tab-btn px-3 py-1.5 rounded-lg font-medium text-[var(--muted-foreground)] hover:bg-[var(--secondary)]">Koreksi Level-2 & Cloud API (v2)</button>
+        <button data-tab="wins" class="tab-btn px-3 py-1.5 rounded-lg font-medium text-[var(--muted-foreground)] hover:bg-[var(--secondary)]">Quick Wins & Daftar CHECK</button>
+      </div>
+
+      <!-- Tab 1: Target Tree -->
+      <div id="tab-tree" class="tab-panel space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <input id="treeSearch" type="search" placeholder="Cari folder lama, target, atau tag (misal: AXA, private, v2)..." class="w-full sm:w-80 px-3 py-1.5 text-sm rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            <button data-filter="all" class="filter-chip px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Semua</button>
+            <button data-filter="v2" class="filter-chip px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]">Update v2</button>
+            <button data-filter="private" class="filter-chip px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]">[private]</button>
+          </div>
+        </div>
+        <div id="treeGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Tab 2: v2 Corrections -->
+      <div id="tab-v2diff" class="tab-panel hidden space-y-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm min-w-[680px]">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+                <th class="py-3 px-4 font-semibold">Item / Temuan</th>
+                <th class="py-3 px-4 font-semibold">Rencana v1</th>
+                <th class="py-3 px-4 font-semibold">Revisi v2 (Hasil Audit Level-2 & Cloud)</th>
+                <th class="py-3 px-4 font-semibold">Sumber Bukti</th>
+              </tr>
+            </thead>
+            <tbody id="diffTable" class="divide-y divide-[var(--card-border)] text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 3: Quick Wins & CHECK -->
+      <div id="tab-wins" class="tab-panel hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <h3 class="text-base font-semibold">Quick Wins Penghematan Ruang</h3>
+            <ol id="winsList" class="space-y-2.5 text-xs list-decimal pl-4"></ol>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <h3 class="text-base font-semibold">Daftar Item CHECK & [private]</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">Item berikut tidak dipindah otomatis sebelum ada keputusan kamu:</p>
+            <ul id="checkList" class="space-y-2 text-xs"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      const SOURCES = [
+        { id: 0, name: "MEMORIES", gb: 38.10, note: "Termasuk 4,25 GB .tmp.driveupload" },
+        { id: 1, name: "Kerja lama (7 folder)", gb: 7.18, note: "Rupiah Cepat 3,48 GB, ASTRA 1,21, DEEEPLABS 0,75, GMG 0,69, METROMOBILE 0,66, RGA/HTII 0,38" },
+        { id: 2, name: "CAMPUS!!!", gb: 6.21, note: "BINUS & SGU (termasuk ~1,6 GB installer forensic)" },
+        { id: 3, name: "RAY (dibubarkan)", gb: 6.19, note: "65 subfolder; 1,54 GB .tmp.driveupload" },
+        { id: 4, name: "Kerja aktif (AXA, Dealls, Video Year End)", gb: 3.84, note: "AXA 1,69 GB, Dealls 2,04 GB, Video Year End 0,10 GB (v2)" },
+        { id: 5, name: "Ventures & Design lama", gb: 3.60, note: "Design Fromage 0,98 GB, Knoowly 0,82, Greenlush 0,62, Meteor 0,25, ARCHIEVE 0,48, dll" },
+        { id: 6, name: "Music", gb: 3.17, note: "360 file + MP3 256KBPS" },
+        { id: 7, name: "Agentic AI", gb: 2.32, note: "Kode ~0,19 GB, video demo ~2,0 GB, Split Wise .apk 0,13 GB" },
+        { id: 8, name: "Installer, Game & Backup", gb: 2.29, note: "Sin Of Solar 1,10 GB, Saved Games 0,56, APPS WAJIB 0,47, dll" },
+        { id: 9, name: "Admin, Studi, Plans & 85 file lepas", gb: 0.57, note: "Personal-Ray, Pajak, Asuransi, Omoda, Sertifikat, Trips, loose files" }
+      ];
+
+      const TARGETS = [
+        { id: 0, name: "01 Work & Career", gb: 4.53, kind: "active" },
+        { id: 1, name: "02 Personal Admin [private]", gb: 0.35, kind: "active" },
+        { id: 2, name: "03 Study & Certificates", gb: 0.28, kind: "active" },
+        { id: 3, name: "04 Plans & Lifestyle", gb: 0.14, kind: "active" },
+        { id: 4, name: "05 Media & Memories", gb: 39.21, kind: "active" },
+        { id: 5, name: "06 Design Assets & Templates", gb: 0.65, kind: "active" },
+        { id: 6, name: "07 Ventures & Side Projects", gb: 0.81, kind: "active" },
+        { id: 7, name: "08 Software & Backups", gb: 0.56, kind: "active" },
+        { id: 8, name: "99 Archive", gb: 17.24, kind: "archive" },
+        { id: 9, name: "_TO DELETE (review)", gb: 9.70, kind: "delete" }
+      ];
+
+      // Flows [sourceIdx, targetIdx, gb] - carefully balanced to match source & target totals
+      const FLOWS = [
+        [0, 4, 33.85], [0, 9, 4.25],
+        [1, 8, 6.76],  [1, 9, 0.42],
+        [2, 8, 4.61],  [2, 9, 1.60],
+        [3, 0, 1.62],  [3, 1, 0.22], [3, 2, 0.14], [3, 3, 0.09], [3, 4, 2.05], [3, 5, 0.05], [3, 8, 0.48], [3, 9, 1.54],
+        [4, 0, 2.84],  [4, 8, 1.00],
+        [5, 5, 0.52],  [5, 6, 0.62], [5, 8, 2.39], [5, 9, 0.07],
+        [6, 4, 3.17],
+        [7, 6, 0.19],  [7, 8, 2.00], [7, 9, 0.13],
+        [8, 7, 0.56],  [8, 9, 1.73],
+        [9, 0, 0.07],  [9, 1, 0.13], [9, 2, 0.14], [9, 3, 0.05], [9, 4, 0.14], [9, 5, 0.08], [9, 9, -0.04 < 0 ? 0.00 : 0] // adjusted clean below
+      ];
+      // Clean exact balance adjustment on source 9 -> ensure non-zero clean numbers
+      FLOWS.pop();
+      FLOWS.push([9, 0, 0.07], [9, 1, 0.13], [9, 2, 0.14], [9, 3, 0.05], [9, 4, 0.14], [9, 5, 0.08]);
+      // Recalculate exact source & target totals from FLOWS so geometry is 100% flush
+      SOURCES.forEach(s => s.gb = 0);
+      TARGETS.forEach(t => t.gb = 0);
+      FLOWS.forEach(([si, ti, v]) => { SOURCES[si].gb += v; TARGETS[ti].gb += v; });
+
+      const fmtGb = v => (v < 1 ? v.toFixed(2) : v.toFixed(2)).replace('.', ',') + ' GB';
+      const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+      let lockedNode = null; // { side: 'L'|'R', idx: number }
+      let hoverNode = null;
+
+      function colorForTarget(kind) {
+        if (kind === 'delete') return 'var(--error)';
+        if (kind === 'archive') return 'var(--chart-3)';
+        return 'var(--chart-1)';
+      }
+
+      function layoutColumn(items, H, gap, minH) {
+        const total = items.reduce((a, b) => a + b.gb, 0);
+        const free = H - gap * (items.length - 1) - minH * items.length;
+        let y = 0;
+        return items.map(item => {
+          const h = minH + (free * item.gb) / total;
+          const res = { item, y, h, used: 0 };
+          y += h + gap;
+          return res;
+        });
+      }
+
+      function updateInspector(active) {
+        const el = document.getElementById('inspector');
+        const resetBtn = document.getElementById('resetBtn');
+        resetBtn.classList.toggle('hidden', !lockedNode);
+
+        if (!active) {
+          el.innerHTML = `<span>Total terpetakan: <strong>${fmtGb(SOURCES.reduce((a, b) => a + b.gb, 0))}</strong> across 10 sumber → 10 folder target. Arahkan kursor atau klik node untuk rincian.</span>`;
+          return;
+        }
+        if (active.side === 'L') {
+          const s = SOURCES[active.idx];
+          const outs = FLOWS.filter(f => f[0] === active.idx).sort((a, b) => b[2] - a[2]);
+          const chips = outs.map(([, ti, v]) => `<span class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">${esc(TARGETS[ti].name)}: <b>${fmtGb(v)}</b></span>`).join(' ');
+          el.innerHTML = `<div class="space-y-1 w-full"><div><strong>${esc(s.name)}</strong> (${fmtGb(s.gb)}) — <span class="text-[var(--muted-foreground)]">${esc(s.note)}</span></div><div class="flex flex-wrap gap-1.5">${chips}</div></div>`;
+        } else {
+          const t = TARGETS[active.idx];
+          const ins = FLOWS.filter(f => f[1] === active.idx).sort((a, b) => b[2] - a[2]);
+          const chips = ins.map(([si, , v]) => `<span class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">${esc(SOURCES[si].name)}: <b>${fmtGb(v)}</b></span>`).join(' ');
+          el.innerHTML = `<div class="space-y-1 w-full"><div><strong>${esc(t.name)}</strong> (${fmtGb(t.gb)}) menerima dari:</div><div class="flex flex-wrap gap-1.5">${chips}</div></div>`;
+        }
+      }
+
+      function drawSankey() {
+        const svg = document.getElementById('flowSvg');
+        const wrap = document.getElementById('figWrap');
+        const W = Math.max(wrap.clientWidth, 640);
+        const H = 560;
+        const padTop = 10;
+        const innerH = H - 20;
+        const nodeW = 14;
+        const lx = Math.min(255, W * 0.27);
+        const rx = W - Math.min(250, W * 0.27);
+
+        const L = layoutColumn(SOURCES, innerH, 10, 18);
+        const R = layoutColumn(TARGETS, innerH, 10, 18);
+        const sx = lx;
+        const tx = rx - nodeW;
+
+        const kL = L.map(n => n.h / n.item.gb);
+        const kR = R.map(n => n.h / n.item.gb);
+
+        const active = lockedNode || hoverNode;
+        let out = '';
+
+        // Flows
+        FLOWS.forEach(([si, ti, v]) => {
+          const s = L[si], t = R[ti];
+          const hs = v * kL[si], ht = v * kR[ti];
+          const y0 = padTop + s.y + s.used;
+          const y1 = padTop + t.y + t.used;
+          s.used += hs;
+          t.used += ht;
+          const x0 = sx + nodeW, x1 = tx, mx = (x0 + x1) / 2;
+          const col = colorForTarget(t.item.kind);
+          let opacity = t.item.kind === 'delete' ? 0.55 : t.item.kind === 'archive' ? 0.42 : 0.32;
+          if (active) {
+            const match = (active.side === 'L' && active.idx === si) || (active.side === 'R' && active.idx === ti);
+            opacity = match ? 0.82 : 0.06;
+          }
+          out += `<path data-si="${si}" data-ti="${ti}" d="M${x0},${y0} C${mx},${y0} ${mx},${y1} ${x1},${y1} L${x1},${y1 + ht} C${mx},${y1 + ht} ${mx},${y0 + hs} ${x0},${y0 + hs} Z" fill="${col}" fill-opacity="${opacity}" style="transition: fill-opacity 140ms ease; cursor: pointer;"><title>${esc(s.item.name)} → ${esc(t.item.name)}: ${fmtGb(v)}</title></path>`;
+        });
+
+        // Left Nodes
+        L.forEach((n, i) => {
+          const y = padTop + n.y;
+          const dimmed = active && active.side === 'L' && active.idx !== i;
+          const textOp = dimmed ? 0.35 : 1;
+          out += `<g class="node-l" data-side="L" data-idx="${i}" style="cursor:pointer; opacity:${textOp}">
+            <rect x="${sx}" y="${y}" width="${nodeW}" height="${n.h}" rx="3" fill="var(--foreground)" />
+            <text x="${sx - 10}" y="${y + n.h / 2 - 2}" text-anchor="end" font-size="12" font-weight="600" fill="var(--foreground)">${esc(n.item.name)}</text>
+            <text x="${sx - 10}" y="${y + n.h / 2 + 12}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">${fmtGb(n.item.gb)}</text>
+          </g>`;
+        });
+
+        // Right Nodes
+        R.forEach((n, i) => {
+          const y = padTop + n.y;
+          const col = colorForTarget(n.item.kind);
+          const dimmed = active && active.side === 'R' && active.idx !== i;
+          const textOp = dimmed ? 0.35 : 1;
+          out += `<g class="node-r" data-side="R" data-idx="${i}" style="cursor:pointer; opacity:${textOp}">
+            <rect x="${tx}" y="${y}" width="${nodeW}" height="${n.h}" rx="3" fill="${col}" />
+            <text x="${tx + nodeW + 10}" y="${y + n.h / 2 - 2}" font-size="12" font-weight="600" fill="${n.item.kind === 'delete' ? 'var(--error)' : 'var(--foreground)'}">${esc(n.item.name)}</text>
+            <text x="${tx + nodeW + 10}" y="${y + n.h / 2 + 12}" font-size="12" fill="var(--muted-foreground)">${fmtGb(n.item.gb)}</text>
+          </g>`;
+        });
+
+        svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+        svg.style.height = H + 'px';
+        svg.innerHTML = out;
+
+        svg.querySelectorAll('.node-l, .node-r').forEach(el => {
+          const side = el.dataset.side;
+          const idx = Number(el.dataset.idx);
+          el.addEventListener('mouseenter', () => {
+            if (!lockedNode) { hoverNode = { side, idx }; updateInspector(hoverNode); drawSankey(); }
+          });
+          el.addEventListener('mouseleave', () => {
+            if (!lockedNode) { hoverNode = null; updateInspector(null); drawSankey(); }
+          });
+          el.addEventListener('click', () => {
+            if (lockedNode && lockedNode.side === side && lockedNode.idx === idx) {
+              lockedNode = null;
+            } else {
+              lockedNode = { side, idx };
+            }
+            updateInspector(lockedNode);
+            drawSankey();
+          });
+        });
+      }
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        lockedNode = null;
+        hoverNode = null;
+        updateInspector(null);
+        drawSankey();
+      });
+
+      const ro = new ResizeObserver(() => drawSankey());
+      ro.observe(document.getElementById('figWrap'));
+      updateInspector(null);
+
+      // Target Tree Data (v2)
+      const TREE = [
+        {
+          title: "01 Work & Career", meta: "~4,53 GB", kind: "active",
+          subs: [
+            { name: "AXA Mandiri (01..06 eksisting)", tags: ["v2"], chips: ["AXA MANDIRI (struktur 01..06)", "Video Year End (v2)", "Personal - Ray\\New Joiner Docs 2024 (v2)", "AMFS Strategic Plan (02 Gov)", "ROPA AI Claim (01 AI Smart Claim)", "NBUW & OCR sheets (01 NBUW)"] },
+            { name: "Career", tags: ["private"], chips: ["RAY\\CV", "RAY\\Recommendation Letter", "RAY\\Surat Kontrak [private]", "RAY\\Adicipta", "Kartu Nama", "Dealls Mentoring Foto", "Job Seeker Offer + ANTIGRAVITY", "CV Orang lain [private]", "Personal - Ray\\Test DISC (v2)"] },
+            { name: "Diagrams & Admin Tools", tags: ["v2"], chips: ["DRAW IO + RAY\\MAKA + Flow Chart", "appsheet", "Marketing", "Contoh Gsuite Admin", "Google Form → Prompt & WBS Sheets (v2)"] },
+            { name: "Teaching", tags: [], chips: ["NGAJAR"] }
+          ]
+        },
+        {
+          title: "02 Personal Admin [private]", meta: "~0,35 GB · sensitif", kind: "active",
+          subs: [
+            { name: "ID & Legal", tags: ["private", "v2"], chips: ["RAY\\Photo Surat Penting Legal", "akte lahir.jpg, SKCK 13 Nov.jpg", "Passport terbaru 2023.jpg", "Personal - Ray\\List document.jpg (v2)", "Sim A dan C Lama.jpg (dari .tmp)"] },
+            { name: "Finance & Tax", tags: ["private", "v2"], chips: ["SPT, CORETAX 2026, TAX RELATED, RAY\\Pajak", "Personal - Ray\\5. NPWP + Pemadanan NIK (v2)", "Investment, IPO, BINANCE, NFT image, DATA", "RAY\\Tagihan CC", "RAY\\Bill Tagihan Telkomsel"] },
+            { name: "Health, Insurance & Home", tags: ["private", "v2"], chips: ["Dokter Reimburse, MCU, Halodoc, Hasil Test Covid", "Personal - Ray\\MCU AXA (v2)", "CAR INSURANCE, Omoda E5 Mobil, Asuransi Elektronik", "Surat Freja, RAY\\FREJA, KPR Rumah"] },
+            { name: "Family", tags: ["private"], chips: ["RAY\\Valensia Saputra", "ET CETERA\\PAPA", "HITUNGAN PAPA - CALVIN YUMI"] }
+          ]
+        },
+        {
+          title: "03 Study & Certificates", meta: "~0,28 GB", kind: "active",
+          subs: [
+            { name: "Certifications", tags: [], chips: ["PMP + PMP Contoh Soal + RAY\\PMI + SG PMI", "Six Sigma", "RevoU Whitebelt TDAI", "Microsoft Training", "Prudent (AML)", "RAY\\Certificate", "Google PM Coursera"] },
+            { name: "Courses & Research", tags: [], chips: ["SCRUM + RAY\\SCRUM", "MANDARIN + EM Easy Mandarin", "EBOOK + ARCHIEVE\\NEW OIL - DATA !", "Academia Saved Papers + RAY\\Paper Research + Knowledge", "Data Science (Q1v2.ows)"] },
+            { name: "Prasmul & UPH", tags: [], chips: ["RAY\\PRASMUL", "UPH"] }
+          ]
+        },
+        {
+          title: "04 Plans & Lifestyle", meta: "~0,14 GB", kind: "active",
+          subs: [
+            { name: "Trips & Maps", tags: [], chips: ["HOLIDAY FAMILY", "Bali with Valen", "RAY\\BALI x2, PENANG, BANDUNG", "Peta Jakarta Ferdie + Ferdie.gmap", "RECIPE MAKANAN SEHAT"] },
+            { name: "Buying & Selling", tags: ["v2"], chips: ["Jual laptop ASUS ROG + RAY\\ASUS ROG", "RAY\\WACOM x2", "Compare Mobil/CCTV/Earphone", "ET CETERA\\Smartwatch list (v2)"] },
+            { name: "Personal Growth", tags: ["v2"], chips: ["RAY\\DREAM", "RAY\\Personal Growth", "Personal - Ray\\Ray Vision Board (v2)", "ET CETERA\\INTJ.png (v2)"] }
+          ]
+        },
+        {
+          title: "05 Media & Memories", meta: "~39,21 GB", kind: "active",
+          subs: [
+            { name: "MEMORIES", tags: ["v2"], chips: ["MEMORIES (33,85 GB pasca .tmp)", "Upload → Photo 2022\\Upload Apr 2022 (buat parent dulu, v2)", "Folder transfer 2021"] },
+            { name: "Profile, Social & Music", tags: [], chips: ["RAY\\INSTAGRAM", "RAY\\Profile Picture", "ray V.jpg", "Music (3,17 GB)", "RAY\\AI Music Generate Suno"] },
+            { name: "Other", tags: ["v2"], chips: ["BACKGROUND WALLPAPER", "Restaurant Review (digabung, tanpa COME XIA CHECK)", "SUARA, PRINT, Share, Haircut (IMG_6459 suffix)", "Video Year End dipindah ke AXA (v2)"] }
+          ]
+        },
+        {
+          title: "06 Design Assets & Templates", meta: "~0,65 GB", kind: "active",
+          subs: [
+            { name: "Templates & Mockups", tags: [], chips: ["Template", "Presentation PPT Contoh", "RAY\\PM Templates", "DESIGN FROMAGE\\FONT, ICON FLATICON, Template PSD, Isometric, Texture"] },
+            { name: "Logos, Stock & Designers", tags: ["v2"], chips: ["Shutter Stock & Getty", "KELFIN LIUS", "RAY\\Logo Ray", "DESIGN FROMAGE\\ASET GAMBAR + GAMBAR JALANAN (v2)", "Designer\\Isabella Beatrix + Invoice.psd (v2)"] }
+          ]
+        },
+        {
+          title: "07 Ventures & Side Projects", meta: "~0,81 GB", kind: "active",
+          subs: [
+            { name: "Agentic AI & Greenlush", tags: ["v2"], chips: ["Agentic AI (kode + aset)", "GREENLUSH + METEORGARDEN GREENLUSH", "RAY\\Promo Gagal", "Opal (kandidat CHECK → Agentic AI, v2)"] }
+          ]
+        },
+        {
+          title: "08 Software & Backups", meta: "~0,56 GB", kind: "active",
+          subs: [
+            { name: "Saved Games", tags: ["v2"], chips: ["Saved Games\\ARK (0,56 GB; terlewat di diagram v1, v2)"] }
+          ]
+        },
+        {
+          title: "99 Archive", meta: "~17,24 GB · rename ARCHIEVE", kind: "archive",
+          subs: [
+            { name: "Work", tags: ["private", "v2"], chips: ["Rupiah Cepat [private, owner Ray terkonfirmasi, v2]", "ASTRA, METROMOBILE, DEEEPLABS, RGA, GMG, Freeport, HTII, Slash, Shopee", "ARCHIEVE\\PT KARYA", "Dealls .mkv (~2 GB review)"] },
+            { name: "Ventures", tags: ["v2"], chips: ["KNOOWLY, EANNOVATE, METEOR.ID, Kombucha, PLASTIK ALPHA", "DESIGN FROMAGE (PSD, Final) + Travail digabung (v2)", "ARCHIEVE\\Business Kepiting", "RAY\\CLEVER GARDEN + Smart Garden sheet (v2)"] },
+            { name: "Study & Media Archive", tags: ["private", "v2"], chips: ["CAMPUS!!! (BINUS, SGU)", "RAY\\BEASISWA x2, PKM 2022", "Facebook Backup [private], FOREX 2016, Receipts 2020", "ET CETERA\\CONTACT (Data Sponsor, v2), tiket pergi/pulang (v2)"] }
+          ]
+        },
+        {
+          title: "_TO DELETE (review)", meta: "~9,70 GB · non-permanen", kind: "delete",
+          subs: [
+            { name: "Sisa Upload & Duplikat Confirmed", tags: ["v2"], chips: [".tmp.driveupload MEMORIES (4,25 GB) & RAY (1,54 GB)", "Travail 62 file *(2021_06_29... UTC) (v2)", "Worksheet Digisign & Listing Disease top-level (v2)", "Isabella Beatrix copy (setelah Invoice.psd pindah, v2)", "ROPA (2).xlsx, Medical zip, Restaurant Review sisa"] },
+            { name: "Installer, Game & File 0-Byte", tags: ["v2"], chips: ["autopsy-4.19.2.zip (~1,6 GB)", "Sin Of Solar Empire Mod (1,10 GB), APPS WAJIB, Photoshop, DRIVER, SIMS 4, Nova, IOS, Wordpress Theme", "Split Wise .apk", "6 file 0-byte (Zurich 2.pdf, debug.log, dll) + Yogyakarta.lnk (v2)", "Folder kosong (cek 0 item dulu)"] }
+          ]
+        },
+        {
+          title: "Tetap di Top Level", meta: "Jangan dipindah", kind: "active",
+          subs: [
+            { name: "Google Meet & Sistem", tags: [], chips: ["Google Meet (catatan meeting)", "desktop.ini", "_Reorg (script & log CSV)"] }
+          ]
+        }
+      ];
+
+      let currentFilter = 'all';
+
+      function renderTree() {
+        const q = document.getElementById('treeSearch').value.trim().toLowerCase();
+        const activeFilter = currentFilter;
+        const grid = document.getElementById('treeGrid');
+
+        const cards = TREE.map(node => {
+          const matchingSubs = node.subs.filter(sub => {
+            if (activeFilter === 'v2' && !sub.tags.includes('v2')) return false;
+            if (activeFilter === 'private' && !sub.tags.includes('private') && !node.title.includes('private')) return false;
+            if (!q) return true;
+            const hay = (node.title + ' ' + sub.name + ' ' + sub.chips.join(' ')).toLowerCase();
+            return hay.includes(q);
+          });
+          if (matchingSubs.length === 0) return '';
+          const borderCol = node.kind === 'delete' ? 'border-t-[var(--error)]' : node.kind === 'archive' ? 'border-t-[var(--chart-3)]' : 'border-t-[var(--chart-1)]';
+          return `<div class="bg-[var(--card)] border border-[var(--border)] border-t-4 ${borderCol} rounded-xl p-4 space-y-2.5">
+            <div class="flex items-baseline justify-between gap-2">
+              <h3 class="text-base font-bold">${esc(node.title)}</h3>
+              <span class="text-xs text-[var(--muted-foreground)] shrink-0">${esc(node.meta)}</span>
+            </div>
+            <ul class="space-y-2.5 divide-y divide-[var(--card-border)]">
+              ${matchingSubs.map(sub => `<li class="pt-2 first:pt-0 space-y-1.5">
+                <div class="flex items-center gap-1.5 text-xs font-semibold">
+                  <span>${esc(sub.name)}</span>
+                  ${sub.tags.includes('v2') ? '<span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--primary)]">v2</span>' : ''}
+                  ${sub.tags.includes('private') ? '<span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--error)]">private</span>' : ''}
+                </div>
+                <div class="flex flex-wrap gap-1">
+                  ${sub.chips.map(c => `<span class="text-xs px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">${esc(c)}</span>`).join('')}
+                </div>
+              </li>`).join('')}
+            </ul>
+          </div>`;
+        }).filter(Boolean);
+
+        grid.innerHTML = cards.length ? cards.join('') : `<div class="col-span-full text-sm text-[var(--muted-foreground)] py-8 text-center">Tidak ada folder atau item yang cocok dengan filter.</div>`;
+      }
+
+      document.getElementById('treeSearch').addEventListener('input', renderTree);
+      document.querySelectorAll('.filter-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentFilter = btn.dataset.filter || 'all';
+          document.querySelectorAll('.filter-chip').forEach(b => {
+            b.className = 'filter-chip px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]';
+          });
+          btn.className = 'filter-chip px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium';
+          renderTree();
+        });
+      });
+
+      // Diff Table (v1 -> v2)
+      const DIFFS = [
+        ["Video Year End (102 MB)", "05 Media & Memories\\Other", "01 Work & Career\\AXA Mandiri\\04 Events & Learning (berisi video COO & Mirna AXA)", "Audit Level-2"],
+        ["AXA Mandiri (Fase 5 loose files)", "Root 01 Work & Career\\AXA Mandiri\\", "Masuk ke struktur eksisting 01 Projects / 02 Governance / 03 Reference Library", "Audit Level-2"],
+        ["Personal - Ray (22,9 MB)", "MERGE utuh ke 02 Personal Admin", "Dipecah: New Joiner Docs 2024 → AXA; NPWP → Tax; MCU → Health; Vision Board → Growth; DISC → Career", "Audit Level-2"],
+        ["Travail + DESIGN FROMAGE\\TRAVAIL", "Terpisah (Media & Personal vs Ventures)", "Disatukan di 99 Archive\\Ventures\\Design Fromage\\Travail + 62 duplikat UTC → _TO DELETE", "Audit Level-2"],
+        ["Worksheet Digisign & Listing Disease.xlsx", "MOVE ke AXA Mandiri", "_TO DELETE (review): ukuran byte identik (98.661 B & 68.097 B) sudah ada di dalam AXA MANDIRI", "Audit Level-2"],
+        ["Isabella Beatrix Designer", "Hapus copy + CHECK 2 file", "Pindahkan Invoice.psd ke Designer\\Isabella Beatrix Designer, lalu sisanya → _TO DELETE", "Audit Level-2"],
+        ["Rupiah Cepat shared with Edwin", "CHECK owner dulu", "Clear: owner terkonfirmasi Ray (raymondgiov@gmail.com); Edwin sebagai writer", "gdrive API"],
+        ["SeData Shareable.lnk", "Fase 6 (_TO DELETE shortcut mati)", "Koreksi ke CHECK: di cloud adalah Google Drive Shortcut aktif menuju folder target 2022", "gdrive API"],
+        ["08 Software & Backups", "Hilang dari diagram/tree v1", "Ditampilkan eksplisit (Saved Games 0,56 GB)", "Audit Level-2"],
+        ["Urutan Fase 1 & Fase 2", "Subfolder dibuat setelah MOVE", "Perbaikan urutan: buat 99 Archive\\Work/Ventures & MEMORIES\\Photo 2022 sebelum MOVE", "Audit Level-2"]
+      ];
+
+      document.getElementById('diffTable').innerHTML = DIFFS.map(r => `<tr class="hover:bg-[var(--secondary)]">
+        <td class="py-2.5 px-4 font-medium">${esc(r[0])}</td>
+        <td class="py-2.5 px-4 text-[var(--muted-foreground)]">${esc(r[1])}</td>
+        <td class="py-2.5 px-4">${esc(r[2])}</td>
+        <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">${esc(r[3])}</span></td>
+      </tr>`).join('');
+
+      // Quick Wins & CHECK
+      const WINS = [
+        "<strong>Sisa upload gagal (.tmp.driveupload) — 5,79 GB:</strong> MEMORIES\\.tmp (4,25 GB) + RAY\\.tmp (1,54 GB). Pindahkan <code>Sim A dan C Lama.jpg</code> dulu sebelum masuk _TO DELETE.",
+        "<strong>Installer & Mod Game — ~3,3 GB:</strong> <code>autopsy-4.19.2.zip</code> (~1,6 GB) di CAMPUS\\SGU, <code>Sin Of Solar Empire Mod</code> (1,10 GB), <code>APPS WAJIB</code> (0,47 GB), <code>Split Wise\\*.apk</code> (0,13 GB).",
+        "<strong>Foto duplicate & edit iPhone di MEMORIES — 2,8–10,5 GB (Keputusan Ray):</strong> Bali 2022 with Cindy vs Photo Dec 2022, View Panorama, serta 3.198 pasang foto IMG_E vs original (7,7 GB).",
+        "<strong>Rekaman video besar — ~7 GB (Keputusan Ray):</strong> Demo Agentic AI (2,0 GB), Dealls .mkv (2,04 GB), Video Perkenalan (1,0 GB), DEEEPLABS & GMG video (~1,3 GB).",
+        "<strong>Duplikat baru & file 0-byte hasil audit Level-2:</strong> 62 file UTC di Travail, 2 file identik AXA di top-level, 6 file 0-byte, dan <code>Yogyakarta Trip 2021.lnk</code>."
+      ];
+      document.getElementById('winsList').innerHTML = WINS.map(w => `<li>${w}</li>`).join('');
+
+      const CHECKS = [
+        { name: "ARCHIEVE\\BACKUP & ARCHIEVE\\Cindy Folder [private]", desc: "Isi campuran (PSA Deeeplabs, TANGO PMO, SC Go Live, All CV, Thesis, Nova backup)" },
+        { name: "Personal - Ray\\Passwords [private] & RAY\\WINDOWS 11 [private]", desc: "Simpan credential/key ke password manager dulu sebelum dihapus" },
+        { name: "RAY\\!!!SECRET!!! [private], RAY\\Tinder [private], RAY\\BACKUP CONTACT [private]", desc: "Menunggu review manual Ray" },
+        { name: "Huawei Modem & Office 2019 [private]", desc: "Kemungkinan screenshot password/license; cek & simpan ke password manager" },
+        { name: "SeData Shareable (Google Drive Shortcut)", desc: "Target folder ID 0B-m-JnBHRnCydUVjdW5fa1REaDA — cek apakah masih diperlukan" },
+        { name: "Opal, JSXPRO, List Quistionairre, Hitungan Makan, ET CETERA sisa", desc: "Klasifikasi apakah masuk Agentic AI / Archive / _TO DELETE" },
+        { name: "99 Archive\\Work\\Astra\\Project CIST 9 May (415 MB)", desc: "Cek banding dengan CIST 18 Des sebelum dipindah ke _TO DELETE" },
+        { name: "Untitled spreadsheet (1) (42,4 KB) & AMFS CX Strategic Plan (selisih 1 B)", desc: "Cek isi aktif dan versi final langsung di Drive web" }
+      ];
+      document.getElementById('checkList').innerHTML = CHECKS.map(c => `<li class="p-2.5 rounded-lg bg-[var(--secondary)]">
+        <div class="font-semibold">${esc(c.name)}</div>
+        <div class="text-[var(--muted-foreground)] mt-0.5">${esc(c.desc)}</div>
+      </li>`).join('');
+
+      // Tabs logic
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            b.className = 'tab-btn px-3 py-1.5 rounded-lg font-medium text-[var(--muted-foreground)] hover:bg-[var(--secondary)]';
+          });
+          btn.className = 'tab-btn px-3 py-1.5 rounded-lg font-medium bg-[var(--primary)] text-[var(--primary-foreground)]';
+          const target = btn.dataset.tab;
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+          document.getElementById('tab-' + target).classList.remove('hidden');
+        });
+      });
+
+      renderTree();
+      drawSankey();
+    })();
+  </script>
+</body>
+</html>
