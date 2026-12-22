@@ -105,7 +105,6 @@ G:\My Drive
 ├── 01 Work & Career
 │   ├── AXA Mandiri                    (mempertahankan 01..06 eksisting + Video Year End + file Fase 5 terklasifikasi)
 │   ├── Career
-│   │   ├── CV                         (termasuk Old versions)
 │   │   ├── Contracts                  (PKWTT, Offer Letters, Paklaring, Consent)
 │   │   ├── Recommendation Letters
 │   │   ├── Business Cards
@@ -119,6 +118,7 @@ G:\My Drive
 │   ├── Admin Tools                    (appsheet, Marketing, Contoh Gsuite Admin, Prompt Sheets)
 │   └── Teaching
 ├── 02 Personal Admin                  [private]
+│   ├── CV                             (CV pribadi Ray, Old versions, SGU Transkrip)
 │   ├── ID & Legal                     (KTP, Passport, Akte, SKCK, KK, NPWP)
 │   ├── Finance & Tax
 │   │   ├── Tax                        (SPT, CORETAX 2026, TAX RELATED, Pajak, Pemadanan NPWP)
@@ -213,7 +213,8 @@ Semua pemetaan folder top level dari v1 tetap berlaku, dengan **koreksi hasil au
 
 ### Fase 3 – Bubarkan Folder `RAY`
 Mengikuti tabel Fase 3 di v1, dengan tambahan catatan audit level 2:
-- `RAY\CV` (berisi 5 subfolder: `New CV Ray`, `Others and Application Letter`, `CV Portfolio Udah Jadi`, `CV Valen` [kosong], `SGU Transkrip`) → `01 Work & Career\Career\CV` (MERGE; `CV Valen` kosong masuk Fase 6; scan KK jika ada → `02 Personal Admin\ID & Legal\`).
+- `RAY\CV` (berisi 5 subfolder: `New CV Ray`, `Others and Application Letter`, `CV Portfolio Udah Jadi`, `CV Valen` [kosong], `SGU Transkrip`) → `02 Personal Admin\CV` (MERGE sesuai keputusan Ray; `CV Valen` kosong sudah masuk `_TO DELETE`; scan KK jika ada → `02 Personal Admin\ID & Legal\`).
+- `CV Raymond Giovadius v4.5.pdf` (top level) → `02 Personal Admin\CV\Old versions\`.
 - `RAY\Adicipta Carsami Ekakarya` (`Perjanjian Mitra Kerja`, `CV v4.0`) → tetap masuk `01 Work & Career\Career\Contracts\Adicipta`.
 - `RAY\Deeeplabs` (`Surat Keterangan Kerja Raymond dari Kepiting Gio.docx`, `Deeeplabs Randy raymond-leaving-letter.docx`) → MERGE ke `99 Archive\Work\Deeeplabs`, plus pertimbangkan copy `Surat Keterangan Kerja` ke `Career\Contracts\`.
 - `RAY\!!!SECRET!!!`, `RAY\Tinder`, `RAY\BACKUP CONTACT`, `RAY\WINDOWS 11`, `RAY\JSXPRO`, `RAY\List Quistionairre`, `RAY\Hitungan Makan` → tetap `CHECK` (jangan disentuh/dibuka).

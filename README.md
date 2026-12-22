@@ -1,4 +1,4 @@
-# File Management
+# GDRIVE File management
 
 Project reorganisasi struktur `G:\My Drive` (Google Drive for Desktop) berdasarkan dokumen rencana terbaru [Antigravity-reorg-plan-G-My-Drive-v2.md](./Antigravity-reorg-plan-G-My-Drive-v2.md) (update dari [Antigravity-reorg-plan-G-My-Drive.md](./Antigravity-reorg-plan-G-My-Drive.md)).
 
@@ -20,5 +20,5 @@ Project reorganisasi struktur `G:\My Drive` (Google Drive for Desktop) berdasark
 
 ## Status Saat Ini
 
-- Project dibuat dan rencana telah dibaca.
-- Menunggu konfirmasi untuk memulai **Fase 0 (dry run)**.
+- **Checkpoint terbaru:** [PROJECT-STATUS-AND-PLAN.md](./PROJECT-STATUS-AND-PLAN.md) (Wave 1, Wave 2, dan Wave 3 selesai; top-level `G:\My Drive` turun dari 197 → 139 item).
+- **Siap dilanjutkan:** Wave 4 (`01 Work & Career` & `02 Personal Admin`), Wave 5 (`RAY`, `ET CETERA`, & 79 file lepas), dan Wave 6 (`05 Media & Memories` & review akhir).
